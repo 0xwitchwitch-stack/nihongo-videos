@@ -75,12 +75,28 @@ main{max-width:1000px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-ri
 .why{font-size:13px;color:var(--ink-2);margin-top:6px}
 .foot{margin-top:36px;font-size:12px;color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ctrl .lbl{font-size:12px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.ctrl button{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.ctrl button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.said{border:1px solid var(--rule);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--surface-2)}
+.said h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+.line+.line{border-top:1px dashed var(--rule);margin-top:10px;padding-top:10px}
+.line .ja{font-family:var(--f-jp);font-size:19px;font-weight:700;line-height:1.6;margin:6px 0}
+.chunks{display:flex;flex-wrap:wrap;gap:6px}
+.chunk{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:4px 8px;display:flex;flex-direction:column;min-width:0}
+.chunk .cw{font-family:var(--f-jp);font-size:17px;font-weight:700}
+.chunk .cr{font-family:var(--f-jp);font-size:11px;color:var(--ink-2)}
+.chunk .cg{font-size:12px;color:var(--ink-2)}
+.en{font-size:14px;margin-top:8px}
+.tips{margin-top:18px}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><a class="brand" href="#">駅前日本語<small>Videos</small></a><span class="pts" id="pts"></span></div></header>
 <main id="main"></main>
 <script src="videos.js"></script>
+<script src="breakdowns.js"></script>
 <script>
 /* Data lives in videos.js as window.VIDEOS = [{ id, yt, t, en, ch, lvl, len, about, holo, stops:[{ at, words:[[word,reading,meaning,note]], qs:[{ q, a, opts:[...], clip:[from,to], why }] }] }]
    at = seconds where the video pauses. clip = the moment in the video to replay for that question (original audio). */
@@ -90,7 +106,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let ST = {}; try { ST = JSON.parse(localStorage.getItem('ekimae-videos') || '{}'); } catch (e) {}
-ST.done ??= {}; ST.pts ??= 0;
+ST.done ??= {}; ST.pts ??= 0; ST.rate ??= 1; ST.cc ??= false; ST.en ??= false;
 const save = () => { try { localStorage.setItem('ekimae-videos', JSON.stringify(ST)); } catch (e) {} $('#pts').textContent = '⭐ ' + ST.pts + ' pts'; };
 save();
 
@@ -101,6 +117,11 @@ function list() {
     ${V.some(v => v.holo) ? `<h2 style="margin:22px 0 10px;font-size:18px">hololive</h2><div class="grid">${V.filter(v => v.holo).map(card).join('')}</div>` : ''}
     ${V.some(v => !v.holo) ? `<h2 style="margin:22px 0 10px;font-size:18px">Slow and clear</h2><div class="grid">${V.filter(v => !v.holo).map(card).join('')}</div>` : ''}
     ${V.length ? '' : '<div class="card">Videos are being added.</div>'}
+    <div class="card tips"><h3>Not catching much? That's normal.</h3><ol class="small" style="margin:6px 0 0;padding-left:18px">
+      <li>Start with the <b>Slow and clear</b> vlogs. The hololive streams are native speed and much harder.</li>
+      <li>Turn on <b>字幕 Japanese subtitles</b> and <b>0.75×</b> speed under the video.</li>
+      <li>At each stop, read <b>What was said</b>: the key sentence split into words. Press ▶ to hear it again, guess the meaning, then tap <b>Show English</b>.</li>
+      <li>Replay the line until you can follow it without reading. Aim to catch the listed words, not every sentence.</li></ol></div>
     <p class="foot">Progress is saved in this browser. Videos play from YouTube; all rights belong to their creators.</p>`;
 }
 
@@ -114,6 +135,7 @@ async function watch(v) {
   let quizOpen = false, clipEnd = null;
   main.innerHTML = `<p style="margin:0 0 10px"><a href="#">← All videos</a></p>
     <div class="stage"><div><div class="player"><div id="yt"></div></div>
+      <div class="ctrl"><span class="lbl">Speed</span>${[0.5, 0.75, 1].map(r => `<button data-rate="${r}" class="${ST.rate === r ? 'on' : ''}">${r}×</button>`).join('')}<span class="lbl" style="margin-left:8px">Subtitles</span><button id="cc" class="${ST.cc ? 'on' : ''}">字幕 ${ST.cc ? 'on' : 'off'}</button></div>
       <div class="track" id="track">${v.stops.map((s, i) => `<button class="stop" data-i="${i}"><span class="st"></span><b>${mmss(s.at)}</b>stop ${i + 1}</button>`).join('')}</div>
       <h1 style="font-family:var(--f-jp);font-size:20px;margin-top:10px">${esc(v.t)}</h1><p class="small muted" style="margin:2px 0 0">${esc(v.ch)} · ${esc(v.about)}</p></div>
     <div class="side" id="side"></div></div>`;
@@ -123,14 +145,19 @@ async function watch(v) {
     const s = v.stops[cur]; drawTrack();
     $('#side').innerHTML = s ? `<div class="card"><p class="eyebrow">Coming up · stop ${cur + 1} at ${mmss(s.at)}</p><h3>Listen for these words</h3>${words(s)}<p class="small muted" style="margin:10px 0 0">The video pauses by itself at ${mmss(s.at)}.</p></div>` : `<div class="card"><h3>お疲れ様！</h3><p class="small muted">You finished every stop in this video.</p><a class="btn pri" href="#">More videos</a></div>`;
   };
+  const said = i => { const L = (window.LINES || {})[v.id + ':' + i]; if (!L) return '';
+    return `<div class="said"><h4>What was said</h4>${L.map((l, k) => `<div class="line"><button class="hear" data-line="${k}">▶ Play this line</button><div class="ja">${esc(l.ja)}</div><div class="chunks">${l.parts.map(p => `<span class="chunk"><span class="cw">${esc(p[0])}</span>${p[1] ? `<span class="cr">${esc(p[1])}</span>` : ''}<span class="cg">${esc(p[2])}</span></span>`).join('')}</div><div class="en" ${ST.en ? '' : 'hidden'}>${esc(l.en)}</div></div>`).join('')}
+      <button class="hear" id="showen" style="margin:10px 0 0">${ST.en ? 'Hide English' : 'Show English'}</button></div>`; };
   const playClip = (from, to) => { clipEnd = to; player.seekTo(from, true); player.playVideo(); };
   const quiz = i => {
     const s = v.stops[i]; quizOpen = true; cur = i; drawTrack();
     let answered = 0, right = 0;
-    $('#side').innerHTML = `<div class="card quiz"><div class="alert">⏸ Stop ${i + 1}: quiz time</div>${words(s)}
+    $('#side').innerHTML = `<div class="card quiz"><div class="alert">⏸ Stop ${i + 1}: quiz time</div>${said(i)}${words(s)}
       ${s.qs.map((q, k) => `<div class="q" data-k="${k}"><p><b>Q${k + 1}.</b> ${esc(q.q)}</p>${q.clip ? `<button class="hear" data-k="${k}">▶ Hear it again</button>` : ''}<div class="opts">${shuffle([q.a, ...q.opts]).map(o => `<button class="opt" data-ok="${o === q.a ? 1 : 0}">${esc(o)}</button>`).join('')}</div><div class="why" hidden>${esc(q.why || '')}</div></div>`).join('')}
       <div id="cont" style="margin-top:14px"></div></div>`;
-    $$('.hear', main).forEach(b => b.onclick = () => { const c = s.qs[+b.dataset.k].clip; playClip(c[0], c[1]); });
+    $$('.hear[data-k]', main).forEach(b => b.onclick = () => { const c = s.qs[+b.dataset.k].clip; playClip(c[0], c[1]); });
+    $$('.hear[data-line]', main).forEach(b => b.onclick = () => { const l = window.LINES[v.id + ':' + i][+b.dataset.line]; playClip(l.t[0], l.t[1] + 0.5); });
+    const se = $('#showen', main); if (se) se.onclick = () => { ST.en = !ST.en; save(); $$('.said .en', main).forEach(x => x.hidden = !ST.en); se.textContent = ST.en ? 'Hide English' : 'Show English'; };
     $$('.q', main).forEach(qe => $$('.opt', qe).forEach(b => b.onclick = () => {
       const ok = b.dataset.ok === '1';
       $$('.opt', qe).forEach(x => { x.disabled = true; if (x.dataset.ok === '1') x.classList.add('ok'); });
@@ -148,7 +175,12 @@ async function watch(v) {
   preview();
   await YTready;
   if (player) { try { player.destroy(); } catch (e) {} }
-  player = new YT.Player('yt', { videoId: v.yt, playerVars: { rel: 0, playsinline: 1, cc_load_policy: 0, start: Math.floor(cur ? v.stops[cur - 1].at : (v.start || 0)) } });
+  const mk = start => { if (player) { try { player.destroy(); } catch (e) {} }
+    player = new YT.Player('yt', { videoId: v.yt, playerVars: Object.assign({ rel: 0, playsinline: 1, hl: 'ja', start: Math.floor(start) }, ST.cc ? { cc_load_policy: 1, cc_lang_pref: 'ja' } : { cc_load_policy: 0 }),
+      events: { onReady: () => { try { player.setPlaybackRate(ST.rate); } catch (e) {} } } }); };
+  mk(cur ? v.stops[cur - 1].at : (v.start || 0));
+  $$('[data-rate]', main).forEach(b => b.onclick = () => { ST.rate = +b.dataset.rate; save(); $$('[data-rate]', main).forEach(x => x.classList.toggle('on', x === b)); try { player.setPlaybackRate(ST.rate); } catch (e) {} });
+  $('#cc', main).onclick = e => { ST.cc = !ST.cc; save(); e.currentTarget.classList.toggle('on', ST.cc); e.currentTarget.textContent = '字幕 ' + (ST.cc ? 'on' : 'off'); let t = 0; try { t = player.getCurrentTime(); } catch (x) {} mk(t); };
   clearInterval(poll);
   poll = setInterval(() => {
     if (!player || !player.getCurrentTime || player.getPlayerState() !== 1) return;
