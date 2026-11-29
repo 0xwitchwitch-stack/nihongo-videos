@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>駅前日本語 Videos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+/* Same rail-network look as the 駅前日本語 course. Video = the train window; quiz stops = stations. */
+:root{
+  --bg:#eef2f5; --surface:#fff; --surface-2:#e3e9ee; --ink:#14202b; --ink-2:#4a5a68; --rule:#ccd6de;
+  --board:#1b2a3a; --board-ink:#f4f7fa; --accent:#0b6fb8; --line:#d9771c; --holo:#c2335c;
+  --good:#1f8a4c; --bad:#c23b3b;
+  --f-jp:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
+  --f-body:"IBM Plex Sans","Zen Kaku Gothic New","Noto Sans JP",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace; --r:10px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f161d; --surface:#17212b; --surface-2:#1f2c38; --ink:#e7edf2; --ink-2:#9db0bf; --rule:#2b3a48;
+  --board:#0a1118; --accent:#4aa3e8; --line:#f0a050; --holo:#ec6a90; --good:#45c27a; --bad:#ef6b6b; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body)}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+.top{background:var(--board);color:var(--board-ink);padding:10px max(16px,env(safe-area-inset-left)) 10px max(16px,env(safe-area-inset-right))}
+.top-in{max-width:1000px;margin:0 auto;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.brand{font-family:var(--f-jp);font-weight:900;font-size:20px;color:inherit;text-decoration:none}
+.brand small{font-family:var(--f-body);font-size:12px;opacity:.7;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.top .pts{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums}
+main{max-width:1000px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);padding:16px;min-width:0}
+.muted{color:var(--ink-2)}.small{font-size:13px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.pill.holo{background:var(--holo);color:#fff}.pill.easy{background:var(--good);color:#fff}
+.btn{border:1px solid var(--rule);background:var(--surface);padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--accent)}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.vcard{text-decoration:none;color:inherit;display:block;padding:0;overflow:hidden}
+.vcard:hover{border-color:var(--accent)}
+.vcard img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--surface-2)}
+.vcard .in{padding:12px 14px}
+.vcard h3{font-family:var(--f-jp);font-size:17px;margin:6px 0 2px}
+.stage{display:grid;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+@media (max-width:820px){.stage{grid-template-columns:1fr}}
+.player{position:relative;aspect-ratio:16/9;max-width:100%;background:#000;border-radius:var(--r);overflow:hidden}
+.player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%}
+.track{display:flex;overflow-x:auto;margin:12px 0 0;padding-bottom:4px}
+.stop{flex:1 0 64px;border:0;background:none;display:flex;flex-direction:column;align-items:center;position:relative;font-size:12px;color:var(--ink-2)}
+.stop::before{content:"";position:absolute;top:8px;left:0;right:0;height:5px;background:var(--line);opacity:.35}
+.stop:first-child::before{left:50%}.stop:last-child::before{right:50%}
+.stop .st{width:18px;height:18px;border-radius:50%;background:var(--surface);border:4px solid var(--line);position:relative;z-index:1;margin-bottom:4px}
+.stop.done .st{background:var(--line)}.stop.cur b{color:var(--accent)}
+.stop b{font-family:var(--f-mono);color:var(--ink)}
+.side h3{font-size:16px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:0 0 6px}
+.words{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.words li{border-top:1px dashed var(--rule);padding-top:8px}
+.words .w{font-family:var(--f-jp);font-size:20px;font-weight:700;margin-right:8px}
+.words .r{font-family:var(--f-jp);color:var(--ink-2);margin-right:8px}
+.words .n{display:block;font-size:13px;color:var(--ink-2)}
+.quiz{border:2px solid var(--line)}
+.alert{background:var(--line);color:#fff;font-weight:700;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.q{margin-top:12px}.q p{margin:0 0 8px;font-family:var(--f-jp)}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{background:var(--surface);border:2px solid var(--rule);border-radius:10px;padding:10px;font-family:var(--f-jp);font-size:16px;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.hear{border:1px solid var(--rule);background:var(--surface-2);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;margin-bottom:8px}
+.why{font-size:13px;color:var(--ink-2);margin-top:6px}
+.foot{margin-top:36px;font-size:12px;color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><a class="brand" href="#">駅前日本語<small>Videos</small></a><span class="pts" id="pts"></span></div></header>
+<main id="main"></main>
+<script src="videos.js"></script>
+<script>
+/* Data lives in videos.js as window.VIDEOS = [{ id, yt, t, en, ch, lvl, len, about, holo, stops:[{ at, words:[[word,reading,meaning,note]], qs:[{ q, a, opts:[...], clip:[from,to], why }] }] }]
+   at = seconds where the video pauses. clip = the moment in the video to replay for that question (original audio). */
+const V = window.VIDEOS || [];
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let ST = {}; try { ST = JSON.parse(localStorage.getItem('ekimae-videos') || '{}'); } catch (e) {}
+ST.done ??= {}; ST.pts ??= 0;
+const save = () => { try { localStorage.setItem('ekimae-videos', JSON.stringify(ST)); } catch (e) {} $('#pts').textContent = '⭐ ' + ST.pts + ' pts'; };
+save();
+
+function list() {
+  const main = $('#main');
+  const card = v => { const n = v.stops.filter((_, i) => ST.done[v.id + ':' + i]).length; return `<a class="card vcard" href="#${v.id}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="" loading="lazy"><div class="in"><span class="pill ${v.holo ? 'holo' : 'easy'}">${esc(v.lvl)}</span> <span class="pill">${esc(v.len)}</span><h3>${esc(v.t)}</h3><p class="small muted" style="margin:0">${esc(v.ch)} · ${n}/${v.stops.length} stops done</p></div></a>`; };
+  main.innerHTML = `<h1 style="font-family:var(--f-jp);font-size:26px">動画で日本語</h1><p class="muted" style="max-width:62ch">Real Japanese videos. The video pauses itself at each stop and quizzes you on words you just heard. Every question can replay the original moment from the video.</p>
+    ${V.some(v => v.holo) ? `<h2 style="margin:22px 0 10px;font-size:18px">hololive</h2><div class="grid">${V.filter(v => v.holo).map(card).join('')}</div>` : ''}
+    ${V.some(v => !v.holo) ? `<h2 style="margin:22px 0 10px;font-size:18px">Slow and clear</h2><div class="grid">${V.filter(v => !v.holo).map(card).join('')}</div>` : ''}
+    ${V.length ? '' : '<div class="card">Videos are being added.</div>'}
+    <p class="foot">Progress is saved in this browser. Videos play from YouTube; all rights belong to their creators.</p>`;
+}
+
+let YTready = new Promise(r => { window.onYouTubeIframeAPIReady = r; });
+(() => { const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s); })();
+let player = null, poll = null;
+
+async function watch(v) {
+  const main = $('#main');
+  let cur = Math.max(0, v.stops.findIndex((_, i) => !ST.done[v.id + ':' + i])); if (cur < 0) cur = 0;
+  let quizOpen = false, clipEnd = null;
+  main.innerHTML = `<p style="margin:0 0 10px"><a href="#">← All videos</a></p>
+    <div class="stage"><div><div class="player"><div id="yt"></div></div>
+      <div class="track" id="track">${v.stops.map((s, i) => `<button class="stop" data-i="${i}"><span class="st"></span><b>${mmss(s.at)}</b>stop ${i + 1}</button>`).join('')}</div>
+      <h1 style="font-family:var(--f-jp);font-size:20px;margin-top:10px">${esc(v.t)}</h1><p class="small muted" style="margin:2px 0 0">${esc(v.ch)} · ${esc(v.about)}</p></div>
+    <div class="side" id="side"></div></div>`;
+  const drawTrack = () => $$('.stop', main).forEach((b, i) => { b.classList.toggle('done', !!ST.done[v.id + ':' + i]); b.classList.toggle('cur', i === cur); });
+  const words = s => `<ul class="words">${s.words.map(w => `<li><span class="w">${esc(w[0])}</span>${w[1] && w[1] !== w[0] ? `<span class="r">${esc(w[1])}</span>` : ''}<span>${esc(w[2])}</span>${w[3] ? `<span class="n">${esc(w[3])}</span>` : ''}</li>`).join('')}</ul>`;
+  const preview = () => {
+    const s = v.stops[cur]; drawTrack();
+    $('#side').innerHTML = s ? `<div class="card"><p class="eyebrow">Coming up · stop ${cur + 1} at ${mmss(s.at)}</p><h3>Listen for these words</h3>${words(s)}<p class="small muted" style="margin:10px 0 0">The video pauses by itself at ${mmss(s.at)}.</p></div>` : `<div class="card"><h3>お疲れ様！</h3><p class="small muted">You finished every stop in this video.</p><a class="btn pri" href="#">More videos</a></div>`;
+  };
+  const playClip = (from, to) => { clipEnd = to; player.seekTo(from, true); player.playVideo(); };
+  const quiz = i => {
+    const s = v.stops[i]; quizOpen = true; cur = i; drawTrack();
+    let answered = 0, right = 0;
+    $('#side').innerHTML = `<div class="card quiz"><div class="alert">⏸ Stop ${i + 1}: quiz time</div>${words(s)}
+      ${s.qs.map((q, k) => `<div class="q" data-k="${k}"><p><b>Q${k + 1}.</b> ${esc(q.q)}</p>${q.clip ? `<button class="hear" data-k="${k}">▶ Hear it again</button>` : ''}<div class="opts">${shuffle([q.a, ...q.opts]).map(o => `<button class="opt" data-ok="${o === q.a ? 1 : 0}">${esc(o)}</button>`).join('')}</div><div class="why" hidden>${esc(q.why || '')}</div></div>`).join('')}
+      <div id="cont" style="margin-top:14px"></div></div>`;
+    $$('.hear', main).forEach(b => b.onclick = () => { const c = s.qs[+b.dataset.k].clip; playClip(c[0], c[1]); });
+    $$('.q', main).forEach(qe => $$('.opt', qe).forEach(b => b.onclick = () => {
+      const ok = b.dataset.ok === '1';
+      $$('.opt', qe).forEach(x => { x.disabled = true; if (x.dataset.ok === '1') x.classList.add('ok'); });
+      if (!ok) b.classList.add('no'); else { right++; ST.pts += 3; }
+      $('.why', qe).hidden = !$('.why', qe).textContent;
+      if (++answered === s.qs.length) {
+        ST.done[v.id + ':' + i] = 1; save(); drawTrack();
+        $('#cont').innerHTML = `<div class="row"><b>${right}/${s.qs.length} correct</b><button class="btn pri" id="go">▶ Keep watching</button></div>`;
+        $('#go').onclick = () => { quizOpen = false; cur = i + 1; preview(); clipEnd = null; player.seekTo(s.at, true); player.playVideo(); };
+      }
+    }));
+    $('#side').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  $$('.stop', main).forEach(b => b.onclick = () => { const i = +b.dataset.i; if (player) { player.pauseVideo(); quiz(i); } });
+  preview();
+  await YTready;
+  if (player) { try { player.destroy(); } catch (e) {} }
+  player = new YT.Player('yt', { videoId: v.yt, playerVars: { rel: 0, playsinline: 1, cc_load_policy: 0, start: cur ? v.stops[cur - 1].at : 0 } });
+  clearInterval(poll);
+  poll = setInterval(() => {
+    if (!player || !player.getCurrentTime || player.getPlayerState() !== 1) return;
+    const t = player.getCurrentTime();
+    if (clipEnd != null) { if (t >= clipEnd) { player.pauseVideo(); clipEnd = null; } return; }
+    const s = v.stops[cur];
+    if (!quizOpen && s && t >= s.at && t < s.at + 4) { player.pauseVideo(); quiz(cur); }
+    else if (!quizOpen && s && t >= s.at + 4) { cur = v.stops.findIndex(x => x.at > t); if (cur < 0) cur = v.stops.length; preview(); }
+  }, 200);
+}
+function route() {
+  clearInterval(poll); if (player) { try { player.destroy(); } catch (e) {} player = null; }
+  const id = location.hash.slice(1); const v = V.find(x => x.id === id);
+  v ? watch(v) : list(); scrollTo(0, 0);
+}
+addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>
