@@ -148,7 +148,7 @@ async function watch(v) {
   preview();
   await YTready;
   if (player) { try { player.destroy(); } catch (e) {} }
-  player = new YT.Player('yt', { videoId: v.yt, playerVars: { rel: 0, playsinline: 1, cc_load_policy: 0, start: cur ? v.stops[cur - 1].at : 0 } });
+  player = new YT.Player('yt', { videoId: v.yt, playerVars: { rel: 0, playsinline: 1, cc_load_policy: 0, start: Math.floor(cur ? v.stops[cur - 1].at : (v.start || 0)) } });
   clearInterval(poll);
   poll = setInterval(() => {
     if (!player || !player.getCurrentTime || player.getPlayerState() !== 1) return;
