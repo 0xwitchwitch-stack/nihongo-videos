@@ -97,6 +97,8 @@ main{max-width:1000px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-ri
 <main id="main"></main>
 <script src="videos.js"></script>
 <script src="breakdowns.js"></script>
+<script src="easy.js"></script>
+<script src="clips.js"></script>
 <script>
 /* Data lives in videos.js as window.VIDEOS = [{ id, yt, t, en, ch, lvl, len, about, holo, stops:[{ at, words:[[word,reading,meaning,note]], qs:[{ q, a, opts:[...], clip:[from,to], why }] }] }]
    at = seconds where the video pauses. clip = the moment in the video to replay for that question (original audio). */
@@ -110,15 +112,21 @@ ST.done ??= {}; ST.pts ??= 0; ST.rate ??= 1; ST.cc ??= false; ST.en ??= false;
 const save = () => { try { localStorage.setItem('ekimae-videos', JSON.stringify(ST)); } catch (e) {} $('#pts').textContent = '⭐ ' + ST.pts + ' pts'; };
 save();
 
+const tier = v => v.tier || (v.holo ? 'stream' : 'step');
+const TIERS = [
+  ['start', '1. Start here: slow and simple', 'Short sentences, said slowly and repeated. Aim to understand almost every line.'],
+  ['step', '2. Next step: learner talks and vlogs', 'Still made for learners, with longer sentences and more natural speed.'],
+  ['clip', '3. hololive short clips', 'Real native speed, but only 1 to 4 minutes long, so you can replay them until they make sense.'],
+  ['stream', '4. hololive full streams (stretch goal)', 'Long, fast, casual talk. Come back to these once the clips feel comfortable.']];
 function list() {
   const main = $('#main');
   const card = v => { const n = v.stops.filter((_, i) => ST.done[v.id + ':' + i]).length; return `<a class="card vcard" href="#${v.id}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="" loading="lazy"><div class="in"><span class="pill ${v.holo ? 'holo' : 'easy'}">${esc(v.lvl)}</span> <span class="pill">${esc(v.len)}</span><h3>${esc(v.t)}</h3><p class="small muted" style="margin:0">${esc(v.ch)} · ${n}/${v.stops.length} stops done</p></div></a>`; };
   main.innerHTML = `<h1 style="font-family:var(--f-jp);font-size:26px">動画で日本語</h1><p class="muted" style="max-width:62ch">Real Japanese videos. The video pauses itself at each stop and quizzes you on words you just heard. Every question can replay the original moment from the video.</p>
-    ${V.some(v => v.holo) ? `<h2 style="margin:22px 0 10px;font-size:18px">hololive</h2><div class="grid">${V.filter(v => v.holo).map(card).join('')}</div>` : ''}
-    ${V.some(v => !v.holo) ? `<h2 style="margin:22px 0 10px;font-size:18px">Slow and clear</h2><div class="grid">${V.filter(v => !v.holo).map(card).join('')}</div>` : ''}
+    ${TIERS.map(([k, h, d]) => { const vs = V.filter(v => tier(v) === k); return vs.length ? `<h2 style="margin:22px 0 2px;font-size:18px">${h}</h2><p class="small muted" style="margin:0 0 10px">${d}</p><div class="grid">${vs.map(card).join('')}</div>` : ''; }).join('')}
     ${V.length ? '' : '<div class="card">Videos are being added.</div>'}
     <div class="card tips"><h3>Not catching much? That's normal.</h3><ol class="small" style="margin:6px 0 0;padding-left:18px">
-      <li>Start with the <b>Slow and clear</b> vlogs. The hololive streams are native speed and much harder.</li>
+      <li>Go in order: finish a <b>Start here</b> video before moving down the list. Understanding almost all of a short video teaches more than catching a little of a long one.</li>
+      <li>Watch each video twice: once with the stops and breakdowns, then once straight through without them.</li>
       <li>Turn on <b>字幕 Japanese subtitles</b> and <b>0.75×</b> speed under the video.</li>
       <li>At each stop, read <b>What was said</b>: the key sentence split into words. Press ▶ to hear it again, guess the meaning, then tap <b>Show English</b>.</li>
       <li>Replay the line until you can follow it without reading. Aim to catch the listed words, not every sentence.</li></ol></div>
