@@ -90,6 +90,9 @@ main{max-width:1000px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-ri
 .chunk .cg{font-size:12px;color:var(--ink-2)}
 .en{font-size:14px;margin-top:8px}
 .tips{margin-top:18px}
+ruby{ruby-position:over}rt{font-size:.55em;font-weight:500;color:var(--ink-2);letter-spacing:0}
+body.nofuri rt{display:none}
+.q p,.opt,.why,.said .ja,h1,h3,.vcard p,.words .n{line-height:1.9}
 </style>
 </head>
 <body>
@@ -99,6 +102,7 @@ main{max-width:1000px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-ri
 <script src="breakdowns.js"></script>
 <script src="easy.js"></script>
 <script src="clips.js"></script>
+<script src="furigana.js"></script>
 <script>
 /* Data lives in videos.js as window.VIDEOS = [{ id, yt, t, en, ch, lvl, len, about, holo, stops:[{ at, words:[[word,reading,meaning,note]], qs:[{ q, a, opts:[...], clip:[from,to], why }] }] }]
    at = seconds where the video pauses. clip = the moment in the video to replay for that question (original audio). */
@@ -108,9 +112,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let ST = {}; try { ST = JSON.parse(localStorage.getItem('ekimae-videos') || '{}'); } catch (e) {}
-ST.done ??= {}; ST.pts ??= 0; ST.rate ??= 1; ST.cc ??= false; ST.en ??= false;
+ST.done ??= {}; ST.pts ??= 0; ST.rate ??= 1; ST.cc ??= false; ST.en ??= false; ST.furi ??= true;
 const save = () => { try { localStorage.setItem('ekimae-videos', JSON.stringify(ST)); } catch (e) {} $('#pts').textContent = '⭐ ' + ST.pts + ' pts'; };
 save();
+document.body.classList.toggle('nofuri', !ST.furi);
 
 const tier = v => v.tier || (v.holo ? 'stream' : 'step');
 const TIERS = [
@@ -118,9 +123,10 @@ const TIERS = [
   ['step', '2. Next step: learner talks and vlogs', 'Still made for learners, with longer sentences and more natural speed.'],
   ['clip', '3. hololive short clips', 'Real native speed, but only 1 to 4 minutes long, so you can replay them until they make sense.'],
   ['stream', '4. hololive full streams (stretch goal)', 'Long, fast, casual talk. Come back to these once the clips feel comfortable.']];
+const fu = t => (window.FURI || {})[t] || esc(t);
 function list() {
   const main = $('#main');
-  const card = v => { const n = v.stops.filter((_, i) => ST.done[v.id + ':' + i]).length; return `<a class="card vcard" href="#${v.id}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="" loading="lazy"><div class="in"><span class="pill ${v.holo ? 'holo' : 'easy'}">${esc(v.lvl)}</span> <span class="pill">${esc(v.len)}</span><h3>${esc(v.t)}</h3><p class="small muted" style="margin:0">${esc(v.ch)} · ${n}/${v.stops.length} stops done</p></div></a>`; };
+  const card = v => { const n = v.stops.filter((_, i) => ST.done[v.id + ':' + i]).length; return `<a class="card vcard" href="#${v.id}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="" loading="lazy"><div class="in"><span class="pill ${v.holo ? 'holo' : 'easy'}">${esc(v.lvl)}</span> <span class="pill">${esc(v.len)}</span><h3>${fu(v.t)}</h3><p class="small muted" style="margin:0">${esc(v.ch)} · ${n}/${v.stops.length} stops done</p></div></a>`; };
   main.innerHTML = `<h1 style="font-family:var(--f-jp);font-size:26px">動画で日本語</h1><p class="muted" style="max-width:62ch">Real Japanese videos. The video pauses itself at each stop and quizzes you on words you just heard. Every question can replay the original moment from the video.</p>
     ${TIERS.map(([k, h, d]) => { const vs = V.filter(v => tier(v) === k); return vs.length ? `<h2 style="margin:22px 0 2px;font-size:18px">${h}</h2><p class="small muted" style="margin:0 0 10px">${d}</p><div class="grid">${vs.map(card).join('')}</div>` : ''; }).join('')}
     ${V.length ? '' : '<div class="card">Videos are being added.</div>'}
@@ -143,25 +149,25 @@ async function watch(v) {
   let quizOpen = false, clipEnd = null;
   main.innerHTML = `<p style="margin:0 0 10px"><a href="#">← All videos</a></p>
     <div class="stage"><div><div class="player"><div id="yt"></div></div>
-      <div class="ctrl"><span class="lbl">Speed</span>${[0.5, 0.75, 1].map(r => `<button data-rate="${r}" class="${ST.rate === r ? 'on' : ''}">${r}×</button>`).join('')}<span class="lbl" style="margin-left:8px">Subtitles</span><button id="cc" class="${ST.cc ? 'on' : ''}">字幕 ${ST.cc ? 'on' : 'off'}</button></div>
+      <div class="ctrl"><span class="lbl">Speed</span>${[0.5, 0.75, 1].map(r => `<button data-rate="${r}" class="${ST.rate === r ? 'on' : ''}">${r}×</button>`).join('')}<span class="lbl" style="margin-left:8px">Subtitles</span><button id="cc" class="${ST.cc ? 'on' : ''}">字幕 ${ST.cc ? 'on' : 'off'}</button><span class="lbl" style="margin-left:8px">Readings</span><button id="furi" class="${ST.furi ? 'on' : ''}">ふりがな ${ST.furi ? 'on' : 'off'}</button></div>
       <div class="track" id="track">${v.stops.map((s, i) => `<button class="stop" data-i="${i}"><span class="st"></span><b>${mmss(s.at)}</b>stop ${i + 1}</button>`).join('')}</div>
-      <h1 style="font-family:var(--f-jp);font-size:20px;margin-top:10px">${esc(v.t)}</h1><p class="small muted" style="margin:2px 0 0">${esc(v.ch)} · ${esc(v.about)}</p></div>
+      <h1 style="font-family:var(--f-jp);font-size:20px;margin-top:10px">${fu(v.t)}</h1><p class="small muted" style="margin:2px 0 0">${esc(v.ch)} · ${fu(v.about)}</p></div>
     <div class="side" id="side"></div></div>`;
   const drawTrack = () => $$('.stop', main).forEach((b, i) => { b.classList.toggle('done', !!ST.done[v.id + ':' + i]); b.classList.toggle('cur', i === cur); });
-  const words = s => `<ul class="words">${s.words.map(w => `<li><span class="w">${esc(w[0])}</span>${w[1] && w[1] !== w[0] ? `<span class="r">${esc(w[1])}</span>` : ''}<span>${esc(w[2])}</span>${w[3] ? `<span class="n">${esc(w[3])}</span>` : ''}</li>`).join('')}</ul>`;
+  const words = s => `<ul class="words">${s.words.map(w => `<li><span class="w">${esc(w[0])}</span>${w[1] && w[1] !== w[0] ? `<span class="r">${esc(w[1])}</span>` : ''}<span>${esc(w[2])}</span>${w[3] ? `<span class="n">${fu(w[3])}</span>` : ''}</li>`).join('')}</ul>`;
   const preview = () => {
     const s = v.stops[cur]; drawTrack();
     $('#side').innerHTML = s ? `<div class="card"><p class="eyebrow">Coming up · stop ${cur + 1} at ${mmss(s.at)}</p><h3>Listen for these words</h3>${words(s)}<p class="small muted" style="margin:10px 0 0">The video pauses by itself at ${mmss(s.at)}.</p></div>` : `<div class="card"><h3>お疲れ様！</h3><p class="small muted">You finished every stop in this video.</p><a class="btn pri" href="#">More videos</a></div>`;
   };
   const said = i => { const L = (window.LINES || {})[v.id + ':' + i]; if (!L) return '';
-    return `<div class="said"><h4>What was said</h4>${L.map((l, k) => `<div class="line"><button class="hear" data-line="${k}">▶ Play this line</button><div class="ja">${esc(l.ja)}</div><div class="chunks">${l.parts.map(p => `<span class="chunk"><span class="cw">${esc(p[0])}</span>${p[1] ? `<span class="cr">${esc(p[1])}</span>` : ''}<span class="cg">${esc(p[2])}</span></span>`).join('')}</div><div class="en" ${ST.en ? '' : 'hidden'}>${esc(l.en)}</div></div>`).join('')}
+    return `<div class="said"><h4>What was said</h4>${L.map((l, k) => `<div class="line"><button class="hear" data-line="${k}">▶ Play this line</button><div class="ja">${fu(l.ja)}</div><div class="chunks">${l.parts.map(p => `<span class="chunk"><span class="cw">${esc(p[0])}</span>${p[1] ? `<span class="cr">${esc(p[1])}</span>` : ''}<span class="cg">${fu(p[2])}</span></span>`).join('')}</div><div class="en" ${ST.en ? '' : 'hidden'}>${esc(l.en)}</div></div>`).join('')}
       <button class="hear" id="showen" style="margin:10px 0 0">${ST.en ? 'Hide English' : 'Show English'}</button></div>`; };
   const playClip = (from, to) => { clipEnd = to; player.seekTo(from, true); player.playVideo(); };
   const quiz = i => {
     const s = v.stops[i]; quizOpen = true; cur = i; drawTrack();
     let answered = 0, right = 0;
     $('#side').innerHTML = `<div class="card quiz"><div class="alert">⏸ Stop ${i + 1}: quiz time</div>${said(i)}${words(s)}
-      ${s.qs.map((q, k) => `<div class="q" data-k="${k}"><p><b>Q${k + 1}.</b> ${esc(q.q)}</p>${q.clip ? `<button class="hear" data-k="${k}">▶ Hear it again</button>` : ''}<div class="opts">${shuffle([q.a, ...q.opts]).map(o => `<button class="opt" data-ok="${o === q.a ? 1 : 0}">${esc(o)}</button>`).join('')}</div><div class="why" hidden>${esc(q.why || '')}</div></div>`).join('')}
+      ${s.qs.map((q, k) => `<div class="q" data-k="${k}"><p><b>Q${k + 1}.</b> ${fu(q.q)}</p>${q.clip ? `<button class="hear" data-k="${k}">▶ Hear it again</button>` : ''}<div class="opts">${shuffle([q.a, ...q.opts]).map(o => `<button class="opt" data-ok="${o === q.a ? 1 : 0}">${fu(o)}</button>`).join('')}</div><div class="why" hidden>${fu(q.why || '')}</div></div>`).join('')}
       <div id="cont" style="margin-top:14px"></div></div>`;
     $$('.hear[data-k]', main).forEach(b => b.onclick = () => { const c = s.qs[+b.dataset.k].clip; playClip(c[0], c[1]); });
     $$('.hear[data-line]', main).forEach(b => b.onclick = () => { const l = window.LINES[v.id + ':' + i][+b.dataset.line]; playClip(l.t[0], l.t[1] + 0.5); });
@@ -188,6 +194,7 @@ async function watch(v) {
       events: { onReady: () => { try { player.setPlaybackRate(ST.rate); } catch (e) {} } } }); };
   mk(cur ? v.stops[cur - 1].at : (v.start || 0));
   $$('[data-rate]', main).forEach(b => b.onclick = () => { ST.rate = +b.dataset.rate; save(); $$('[data-rate]', main).forEach(x => x.classList.toggle('on', x === b)); try { player.setPlaybackRate(ST.rate); } catch (e) {} });
+  $('#furi', main).onclick = e => { ST.furi = !ST.furi; save(); document.body.classList.toggle('nofuri', !ST.furi); e.currentTarget.classList.toggle('on', ST.furi); e.currentTarget.textContent = 'ふりがな ' + (ST.furi ? 'on' : 'off'); };
   $('#cc', main).onclick = e => { ST.cc = !ST.cc; save(); e.currentTarget.classList.toggle('on', ST.cc); e.currentTarget.textContent = '字幕 ' + (ST.cc ? 'on' : 'off'); let t = 0; try { t = player.getCurrentTime(); } catch (x) {} mk(t); };
   clearInterval(poll);
   poll = setInterval(() => {
